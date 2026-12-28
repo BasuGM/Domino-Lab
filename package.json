@@ -1,0 +1,45 @@
+{
+  "name": "dominolab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "rm -rf .next out && next build",
+    "start": "npx serve out",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "check:helpers": "node helpers/check.mjs",
+    "preview:sheet": "node helpers/preview.mjs",
+    "validate:physics": "node scripts/validate-physics.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "node scripts/qa-full.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource/newsreader": "^5.2.5",
+    "@react-three/drei": "^10.0.7",
+    "@react-three/fiber": "^9.1.2",
+    "@react-three/rapier": "^2.1.0",
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.176.0",
+    "zustand": "^5.0.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.26.0",
+    "@next/eslint-plugin-next": "^15.3.2",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.176.0",
+    "eslint": "^9.26.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "playwright": "^1.52.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.1"
+  }
+}
