@@ -87,33 +87,35 @@ The build writes a fully static bundle to `out/` with three trailing-slash route
 Only one WebGL / Rapier simulation is allowed to run at any moment. The Home Hero and Spacing Lab coordinate via `activeSimOwner` and `IntersectionObserver`, while the 3D engine and Rapier WASM module are code-split out of the initial route payload behind a zero-layout-shift static poster.
 
 ```mermaid
-flowchart TB
-  subgraph Routes["Next.js 15 Static Export (App Router)"]
-    Home["/ (Home)<br/>Hero · Bento · How It Works · Physics Lab · Colour Studio"]
-    Playground["/playground/<br/>Interactive 3D Studio Editor"]
-    Gallery["/gallery/<br/>12 Arrangements · Filters · Deep Links"]
+flowchart LR
+  subgraph Routes["Next.js 15 Static Export"]
+    Home["Home Route<br>Hero, Bento, Physics Lab, Colour Studio"]
+    Playground["Playground Route<br>Interactive 3D Studio Editor"]
+    Gallery["Gallery Route<br>12 Arrangements and Filters"]
   end
 
-  subgraph State["Client State & Persistence"]
-    Store["Zustand Store (useDominoStore)<br/>activeSimOwner · Undo/Redo · Pristine Snapshot"]
-    Storage["localStorage (dominolab:workspace:v1)<br/>Schema Validation & Corruption Recovery"]
-    Bridge["Presets & Geometry Bridge<br/>helpers/presets.mjs · SAT Overlap · Path Split"]
+  subgraph StateLayer["Client State and Persistence"]
+    Store["Zustand Store<br>Single Sim Lock and Undo History"]
+    Storage["Local Storage<br>Schema Validation and Recovery"]
+    Bridge["Geometry Bridge<br>Presets, SAT Overlap, Path Split"]
   end
 
-  subgraph Engine["Lazy-Loaded 3D & Physics Runtime"]
-    R3F["React Three Fiber Canvas<br/>Single InstancedMesh · Studio Lightformers"]
-    Rapier["Rapier 3D WASM<br/>Manually Stepped Fixed 120 Hz Solver + CCD"]
-    Audio["Web Audio Synthesizer<br/>Throttled Velocity-Scaled Clacks"]
+  subgraph Engine["Lazy-Loaded 3D and Physics Runtime"]
+    R3F["React Three Fiber Canvas<br>Single InstancedMesh and Studio Light"]
+    Rapier["Rapier 3D WASM<br>Fixed 120 Hz Solver with CCD"]
+    Audio["Web Audio Synthesizer<br>Velocity-Scaled Clacks"]
   end
 
   Home --> Store
   Playground --> Store
   Gallery --> Storage
-  Store <--> Storage
+  Store --> Storage
+  Storage --> Store
   Store --> Bridge
   Bridge --> R3F
   Store --> R3F
-  R3F <--> Rapier
+  R3F --> Rapier
+  Rapier --> R3F
   Rapier --> Audio
 ```
 
@@ -123,16 +125,16 @@ Physics stepping is decoupled from display refresh rates (`dt = 1/120 s`). The c
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Idle: Pristine snapshot loaded
-  Idle --> Playing: Push starter(s) or click tile
-  Playing --> Paused: Pause / tab hidden / sim owner change
-  Paused --> Playing: Resume
-  Playing --> Finished: All tiles settled or max duration reached
-  Playing --> Resetting: Reset requested
-  Paused --> Resetting: Reset requested
-  Finished --> Resetting: Reset or Replay
-  Resetting --> Idle: Reverse-order staggered stand-up complete
-  Resetting --> Playing: Auto-play after Replay reset
+  [*] --> Idle : Pristine snapshot loaded
+  Idle --> Playing : Push starters or click tile
+  Playing --> Paused : Pause or tab hidden
+  Paused --> Playing : Resume
+  Playing --> Finished : All tiles settled
+  Playing --> Resetting : Reset requested
+  Paused --> Resetting : Reset requested
+  Finished --> Resetting : Reset or Replay
+  Resetting --> Idle : Reverse stand-up complete
+  Resetting --> Playing : Auto-play after Replay
 ```
 
 ### Interactive drawing-to-physics pipeline
@@ -141,12 +143,12 @@ Freehand strokes, lines, and geometric shapes pass through a deterministic pipel
 
 ```mermaid
 flowchart LR
-  Input["Pointer Raycast<br/>on Floor Plane"] --> Jitter["Stroke Jitter Filter<br/>(min step spacing)"]
-  Jitter --> Resample["Arc-Length Resampling<br/>(thickness + clear gap)"]
-  Resample --> Tangent["Tangent & Yaw<br/>Alignment"]
-  Tangent --> SAT["2D SAT Overlap Check<br/>& 250-Piece Quota"]
-  SAT --> Commit["Commit to Zustand<br/>+ Push Undo Stack"]
-  Commit --> Sync["Sync InstancedMesh<br/>& Rapier CuboidColliders"]
+  Input["Pointer Raycast<br>on Floor Plane"] --> Jitter["Stroke Jitter Filter<br>Min Step Spacing"]
+  Jitter --> Resample["Arc-Length Resampling<br>Thickness and Clear Gap"]
+  Resample --> Tangent["Tangent and Yaw<br>Alignment"]
+  Tangent --> SAT["2D SAT Overlap Check<br>250-Piece Quota"]
+  SAT --> Commit["Commit to Zustand<br>Push Undo Stack"]
+  Commit --> Sync["Sync InstancedMesh<br>and Rapier Colliders"]
 ```
 
 ---
